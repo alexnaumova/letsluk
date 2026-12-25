@@ -199,18 +199,30 @@ function mounted(q){
 
 go(0)
 </script>
- <script>
+<script>
   (function () {
+    let lastHeight = 0;
     function sendHeight() {
-      const h = document.documentElement.scrollHeight;
-      window.parent.postMessage({ type: 'chest-resize', height: h }, '*');
+      const main = document.querySelector('main');
+      const header = document.querySelector('header');
+      const footer = document.querySelector('footer');
+      const contentH = (header ? header.offsetHeight : 0) +
+                       (main ? main.offsetHeight : 0) +
+                       (footer ? footer.offsetHeight : 0) + 40;
+      const h = Math.max(contentH, document.body.scrollHeight, 600);
+      if (Math.abs(h - lastHeight) > 5) {
+        lastHeight = h;
+        window.parent.postMessage({ type: 'chest-resize', height: h }, '*');
+      }
     }
+
     if (window.ResizeObserver) {
       new ResizeObserver(sendHeight).observe(document.body);
     }
     window.addEventListener('load', sendHeight);
     window.addEventListener('resize', sendHeight);
-    setTimeout(sendHeight, 100);
+    document.addEventListener('click', () => setTimeout(sendHeight, 100));
+    setInterval(sendHeight, 500);
   })();
 </script>
 </body>
