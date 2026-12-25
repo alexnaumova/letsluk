@@ -198,4 +198,20 @@ function mounted(q){
 }
 
 go(0)
-</script></body></html>
+</script>
+ <script>
+  (function () {
+    function sendHeight() {
+      const h = document.documentElement.scrollHeight;
+      window.parent.postMessage({ type: 'chest-resize', height: h }, '*');
+    }
+    if (window.ResizeObserver) {
+      new ResizeObserver(sendHeight).observe(document.body);
+    }
+    window.addEventListener('load', sendHeight);
+    window.addEventListener('resize', sendHeight);
+    setTimeout(sendHeight, 100);
+  })();
+</script>
+</body>
+</html>
